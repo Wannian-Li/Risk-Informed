@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.pth
+*.pt
+*.ckpt
+*.nc
+work_dirs/
+work_dir/
+runs/
+logs/
+data/
+wandb/
+.vscode/
+.idea/
+.DS_Store
