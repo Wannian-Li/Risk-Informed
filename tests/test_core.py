@@ -1,6 +1,7 @@
 import unittest
 import torch
 
+from models import UNet
 from risk_sod import (
     COST_MATRICES,
     SOD_RIV,
@@ -78,6 +79,12 @@ class TestRiskSOD(unittest.TestCase):
         self.assertAlmostEqual(m["NRS_mat"], round(1.0 - 7.0 / 12.0, 6))
         self.assertAlmostEqual(m["NRS_ref"], 1.0 - 11.0 / 16.0)
         self.assertAlmostEqual(m["UR"], 1.0)
+
+    def test_unet_forward(self):
+        net = UNet(in_channels=7, num_classes=5)
+        x = torch.randn(1, 7, 32, 32)
+        logits = net(x)
+        self.assertEqual(tuple(logits.shape), (1, 5, 32, 32))
 
 
 if __name__ == "__main__":

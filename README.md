@@ -4,6 +4,7 @@ Core PyTorch code for the asymmetric penalty matrices, cost-aware ordinal losses
 
 ## Files
 
+- `models/unet.py`: standard 4-stage U-Net baseline.
 - `risk_sod/cost_matrices.py`: reference matrix $C_{\mathrm{ref}}$ (`current`), increasing-step matrix $C_{\mathrm{inv}}$ (`inverted`), and POLARIS PC 7-derived matrix $C_{\mathrm{PC7}}$ (`polaris_pc7`).
 - `risk_sod/losses.py`: MERL, `CE + beta * MERL`, ASL, cost-weighted OBS, and asymmetric CORAL.
 - `risk_sod/decoders.py`: BMR decoding, $\mathrm{CVaR}_q$ decoding, and L-BFGS temperature scaling.
@@ -20,6 +21,7 @@ pip install -r requirements.txt
 
 ```python
 import torch
+from models import UNet
 from risk_sod import (
     get_cost_matrix,
     build_ce_merl_loss,
@@ -30,10 +32,12 @@ from risk_sod import (
 )
 
 C = get_cost_matrix("current")
+model = UNet(in_channels=7, num_classes=5)
 criterion = build_ce_merl_loss(C, beta=0.2, ignore_index=255)
 
-logits = torch.randn(4, 5, 128, 128, requires_grad=True)
-targets = torch.randint(0, 5, (4, 128, 128))
+x = torch.randn(2, 7, 128, 128)
+targets = torch.randint(0, 5, (2, 128, 128))
+logits = model(x)
 loss = criterion(logits, targets)
 loss.backward()
 
